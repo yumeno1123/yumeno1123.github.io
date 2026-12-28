@@ -8,8 +8,8 @@ export const PORTAL_CONFIG = {
   siteTitle: "yumeno1123",
   siteSubtitle: "Web Apps & Experiments",
   profileUrl: "https://github.com/yumeno1123",
-  excludedRepos: ["yumeno1123.github.io", "yumeno1123"],
-  cacheKey: "yumeno1123_portal_repos_v1",
+  excludedRepos: ["yumeno1123.github.io", "yumeno1123", "genba-todo"],
+  cacheKey: "yumeno1123_portal_repos_v2",
   cacheTtlMs: 10 * 60 * 1000,
 };
 

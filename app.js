@@ -1,5 +1,5 @@
-import { CATEGORY_LABELS, CURATED_PROJECTS, PORTAL_CONFIG } from "./projects.js";
-import { filterAndSortProjects, mergeProjects } from "./portal-core.js";
+import { CATEGORY_LABELS, CURATED_PROJECTS, PORTAL_CONFIG } from "./projects.js?v=20261229-1";
+import { filterAndSortProjects, mergeProjects } from "./portal-core.js?v=20261229-1";
 
 const THEME_STORAGE_KEY = "yumeno1123_portal_theme";
 const SVG_NS = "http://www.w3.org/2000/svg";
