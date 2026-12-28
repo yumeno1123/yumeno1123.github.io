@@ -10,13 +10,12 @@
   --border-strong: rgba(255, 255, 255, 0.16);
   --text: #f1f5f9;
   --text-muted: #94a3b8;
-  --text-subtle: #64748b;
+  --text-subtle: #8b98ab;
   --accent: #7dd3fc;
   --accent-text: #082f49;
   --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.34);
   --shadow-hover: 0 18px 42px rgba(0, 0, 0, 0.48);
-  --ambient-top: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.12), transparent 72%);
-  --ambient-side: radial-gradient(circle at 85% 22%, rgba(167, 139, 250, 0.09), transparent 45%);
+  --ambient-top: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.1), transparent 72%);
   --radius-lg: 18px;
   --radius-md: 12px;
   --radius-pill: 999px;
@@ -34,13 +33,12 @@
   --border-strong: rgba(15, 23, 42, 0.18);
   --text: #0f172a;
   --text-muted: #475569;
-  --text-subtle: #64748b;
+  --text-subtle: #5b6b80;
   --accent: #0284c7;
   --accent-text: #ffffff;
   --shadow-card: 0 6px 20px rgba(15, 23, 42, 0.06);
   --shadow-hover: 0 14px 32px rgba(15, 23, 42, 0.11);
-  --ambient-top: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(14, 165, 233, 0.1), transparent 70%);
-  --ambient-side: radial-gradient(circle at 85% 22%, rgba(99, 102, 241, 0.07), transparent 45%);
+  --ambient-top: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(14, 165, 233, 0.08), transparent 70%);
 }
 
 *,
@@ -74,7 +72,11 @@ body {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: var(--ambient-top), var(--ambient-side);
+  background-image: var(--ambient-top);
+}
+
+[hidden] {
+  display: none !important;
 }
 
 .sr-only {
@@ -178,8 +180,8 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 40px;
-  padding: 0 13px;
+  min-height: 44px;
+  padding: 0 14px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--bg-card);
@@ -233,8 +235,8 @@ body {
 
 .cat-tab {
   flex-shrink: 0;
-  min-height: 36px;
-  padding: 0 14px;
+  min-height: 44px;
+  padding: 0 16px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--bg-pill);
@@ -281,8 +283,8 @@ body {
 
 .search-box input {
   width: 100%;
-  min-height: 42px;
-  padding: 0 36px 0 38px;
+  min-height: 44px;
+  padding: 0 44px 0 38px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--bg-input);
@@ -303,9 +305,9 @@ body {
 
 .search-clear {
   position: absolute;
-  right: 8px;
-  width: 28px;
-  height: 28px;
+  right: 2px;
+  width: 40px;
+  height: 40px;
   border: none;
   border-radius: 50%;
   background: transparent;
@@ -321,7 +323,7 @@ body {
 }
 
 .sort-wrap select {
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
@@ -348,8 +350,9 @@ main {
 }
 
 .project-card {
-  --card-accent: #7dd3fc;
+  --card-accent: var(--accent);
   position: relative;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   border-radius: var(--radius-lg);
@@ -360,7 +363,8 @@ main {
   transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
 }
 
-.project-card:hover {
+.project-card:hover,
+.project-card:focus-within {
   transform: translateY(-3px);
   border-color: color-mix(in srgb, var(--card-accent) 44%, var(--border));
   box-shadow: var(--shadow-hover);
@@ -391,6 +395,7 @@ main {
 .card-motif {
   width: 68px;
   height: 68px;
+  color: var(--card-accent);
   opacity: 0.92;
   transition: transform 0.3s ease;
 }
@@ -399,42 +404,12 @@ main {
   transform: scale(1.06);
 }
 
-.card-badges {
-  position: absolute;
-  top: 10px;
-  left: 12px;
-  right: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.cat-badge {
-  font-size: 0.72rem;
+.card-eyebrow {
+  margin: 0 0 2px;
+  font-size: 0.74rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
-  padding: 3px 9px;
-  border-radius: var(--radius-pill);
-  background: rgba(9, 13, 22, 0.62);
+  letter-spacing: 0.04em;
   color: var(--card-accent);
-  border: 1px solid color-mix(in srgb, var(--card-accent) 36%, transparent);
-  backdrop-filter: blur(6px);
-}
-
-:root[data-theme="light"] .cat-badge {
-  background: rgba(255, 255, 255, 0.86);
-  color: #0f172a;
-}
-
-.auto-badge {
-  font-size: 0.68rem;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background: rgba(56, 189, 248, 0.18);
-  color: var(--accent);
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
 .card-body {
@@ -461,9 +436,8 @@ main {
 
 .card-subtitle {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--text-subtle);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .card-desc {
@@ -498,7 +472,6 @@ main {
   color: var(--text-subtle);
   padding-top: 6px;
   border-top: 1px solid var(--border);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .lang-item {
@@ -554,7 +527,17 @@ main {
   transform: scale(0.985);
 }
 
+/* カード全体を押しても「アプリを開く」と同じ動きにする */
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+}
+
 .btn-secondary {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -653,8 +636,8 @@ main {
   background: transparent;
   color: var(--text-muted);
   border-radius: var(--radius-md);
-  min-height: 34px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 14px;
   font-size: 0.8rem;
   cursor: pointer;
   transition: color 0.2s ease, border-color 0.2s ease;
@@ -685,11 +668,39 @@ main {
 
   .projects-grid {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 12px;
+  }
+
+  /* スマホでは左に小さな絵柄、右に内容を並べた横長カードにする */
+  .project-card {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    column-gap: 14px;
+    padding: 16px;
   }
 
   .card-banner {
-    height: 98px;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+  }
+
+  .card-motif {
+    width: 36px;
+    height: 36px;
+  }
+
+  .card-body {
+    padding: 0;
+    gap: 8px;
+  }
+
+  .card-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   .sort-wrap {

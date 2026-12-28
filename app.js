@@ -3,6 +3,10 @@ import { filterAndSortProjects, mergeProjects } from "./portal-core.js";
 
 const THEME_STORAGE_KEY = "yumeno1123_portal_theme";
 const SVG_NS = "http://www.w3.org/2000/svg";
+// 作品がこの数に届くまでは、検索欄と並び順を隠して作品をすぐ見せる
+const SEARCH_MIN_PROJECTS = 8;
+// 絵柄の色は CSS のアクセント色（--card-accent）をそのまま使う
+const MOTIF_COLOR = "currentColor";
 
 const state = {
   projects: mergeProjects(CURATED_PROJECTS, [], PORTAL_CONFIG),
@@ -16,6 +20,7 @@ const els = {
   projectCount: document.getElementById("project-count"),
   categoryTabs: document.getElementById("category-tabs"),
   searchInput: document.getElementById("search-input"),
+  searchSortRow: document.getElementById("search-sort-row"),
   searchClear: document.getElementById("search-clear"),
   sortSelect: document.getElementById("sort-select"),
   grid: document.getElementById("projects-grid"),
@@ -25,6 +30,7 @@ const els = {
   themeIcon: document.getElementById("theme-icon"),
   themeLabel: document.getElementById("theme-label"),
   metaThemeColor: document.getElementById("meta-theme-color"),
+  syncStatus: document.getElementById("sync-status"),
   syncDot: document.getElementById("sync-dot"),
   syncMessage: document.getElementById("sync-message"),
   refreshBtn: document.getElementById("refresh-btn"),
@@ -88,7 +94,7 @@ function createMotifSvg(motif, accent) {
         rx: 2.5,
         stroke: accent,
         "stroke-width": "2",
-        fill: "#84cc16",
+        fill: accent,
         "fill-opacity": "0.22",
       })
     );
@@ -101,47 +107,6 @@ function createMotifSvg(motif, accent) {
     svg.appendChild(createSvgElement("path", { d: "M32 47 v10 M27 52 h10", stroke: accent, "stroke-width": "2.4", "stroke-linecap": "round" }));
     svg.appendChild(createSvgElement("circle", { cx: 48, cy: 50, r: 2.8, fill: accent }));
     svg.appendChild(createSvgElement("circle", { cx: 52, cy: 56, r: 2.8, fill: accent }));
-    return svg;
-  }
-
-  if (motif === "genba") {
-    svg.appendChild(
-      createSvgElement("rect", {
-        x: 18,
-        y: 14,
-        width: 44,
-        height: 54,
-        rx: 6,
-        stroke: accent,
-        "stroke-width": "2.4",
-        fill: accent,
-        "fill-opacity": "0.08",
-      })
-    );
-    svg.appendChild(createSvgElement("rect", { x: 30, y: 10, width: 20, height: 8, rx: 3, fill: accent }));
-    for (const y of [30, 43, 56]) {
-      svg.appendChild(
-        createSvgElement("path", {
-          d: `M25 ${y} l3 3 l6 -6`,
-          stroke: accent,
-          "stroke-width": "2.2",
-          "stroke-linecap": "round",
-          "stroke-linejoin": "round",
-        })
-      );
-      svg.appendChild(
-        createSvgElement("line", {
-          x1: 39,
-          y1: y,
-          x2: 54,
-          y2: y,
-          stroke: accent,
-          "stroke-width": "2.2",
-          "stroke-linecap": "round",
-          "stroke-opacity": "0.75",
-        })
-      );
-    }
     return svg;
   }
 
@@ -220,10 +185,10 @@ function applyTheme(theme) {
   els.themeToggle.setAttribute("aria-pressed", String(isLight));
   els.themeToggle.setAttribute(
     "aria-label",
-    isLight ? "ダークモードに切り替え" : "ライトモードに切り替え"
+    isLight ? "ダーク表示に切り替える" : "ライト表示に切り替える"
   );
   els.themeIcon.textContent = isLight ? "☾" : "☀";
-  els.themeLabel.textContent = isLight ? "ダーク" : "ライト";
+  els.themeLabel.textContent = isLight ? "ダーク表示にする" : "ライト表示にする";
   try {
     localStorage.setItem(THEME_STORAGE_KEY, safe);
   } catch {
@@ -232,8 +197,19 @@ function applyTheme(theme) {
 }
 
 function setSyncStatus(mode, text) {
+  // 普段は仕組みの話を見せず、GitHubにつながらないときだけ案内する
+  els.syncStatus.hidden = mode !== "offline";
   els.syncDot.setAttribute("data-state", mode);
   els.syncMessage.textContent = text;
+}
+
+function formatUpdatedLabel(isoDate) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate || "");
+  if (!match) return "";
+  const [, year, month, day] = match;
+  const monthDay = `${Number(month)}月${Number(day)}日`;
+  const isThisYear = Number(year) === new Date().getFullYear();
+  return `${isThisYear ? monthDay : `${year}年${monthDay}`}更新`;
 }
 
 function formatTime(date) {
@@ -267,43 +243,29 @@ function renderCategories() {
     btn.textContent = `${CATEGORY_LABELS[cat] || cat} (${count})`;
     btn.addEventListener("click", () => {
       state.category = cat;
-      renderCategories();
-      renderProjects();
+      renderAll();
     });
     els.categoryTabs.appendChild(btn);
   }
 }
 
+function createExternalLink(className, href, text) {
+  const link = document.createElement("a");
+  link.className = className;
+  link.href = href;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = text;
+  return link;
+}
+
 function createProjectCard(project) {
   const article = document.createElement("article");
   article.className = "project-card";
-  article.style.setProperty("--card-accent", project.accent || "#7dd3fc");
 
   const banner = document.createElement("div");
   banner.className = "card-banner";
-  banner.appendChild(createMotifSvg(project.motif, project.accent || "#7dd3fc"));
-
-  const badges = document.createElement("div");
-  badges.className = "card-badges";
-
-  const catBadge = document.createElement("span");
-  catBadge.className = "cat-badge";
-  catBadge.textContent = CATEGORY_LABELS[project.category] || "その他";
-  badges.appendChild(catBadge);
-
-  if (project.isAutoDiscovered) {
-    const autoBadge = document.createElement("span");
-    autoBadge.className = "auto-badge";
-    autoBadge.textContent = "自動追加";
-    badges.appendChild(autoBadge);
-  } else if (project.archived) {
-    const archBadge = document.createElement("span");
-    archBadge.className = "auto-badge";
-    archBadge.textContent = "アーカイブ";
-    badges.appendChild(archBadge);
-  }
-
-  banner.appendChild(badges);
+  banner.appendChild(createMotifSvg(project.motif, MOTIF_COLOR));
   article.appendChild(banner);
 
   const body = document.createElement("div");
@@ -312,17 +274,25 @@ function createProjectCard(project) {
   const head = document.createElement("div");
   head.className = "card-head";
 
+  const statusText = project.isAutoDiscovered ? "自動追加" : project.archived ? "アーカイブ" : "";
+  const eyebrow = document.createElement("p");
+  eyebrow.className = "card-eyebrow";
+  eyebrow.textContent = [CATEGORY_LABELS[project.category] || "その他", statusText]
+    .filter(Boolean)
+    .join(" · ");
+  head.appendChild(eyebrow);
+
   const title = document.createElement("h2");
   title.className = "card-title";
   title.textContent = project.title;
   head.appendChild(title);
 
-  const subtitle = document.createElement("p");
-  subtitle.className = "card-subtitle";
-  subtitle.textContent = project.subtitle
-    ? `${project.subtitle} · ${project.repo}`
-    : project.repo;
-  head.appendChild(subtitle);
+  if (project.subtitle) {
+    const subtitle = document.createElement("p");
+    subtitle.className = "card-subtitle";
+    subtitle.textContent = project.subtitle;
+    head.appendChild(subtitle);
+  }
   body.appendChild(head);
 
   const desc = document.createElement("p");
@@ -354,7 +324,7 @@ function createProjectCard(project) {
   meta.appendChild(langSpan);
 
   const dateSpan = document.createElement("span");
-  dateSpan.textContent = project.pushedAt ? `更新 ${project.pushedAt}` : "";
+  dateSpan.textContent = formatUpdatedLabel(project.pushedAt);
   meta.appendChild(dateSpan);
   body.appendChild(meta);
 
@@ -362,32 +332,15 @@ function createProjectCard(project) {
   actions.className = "card-actions";
 
   if (project.liveUrl) {
-    const openLink = document.createElement("a");
-    openLink.className = "btn-primary";
-    openLink.href = project.liveUrl;
-    openLink.target = "_blank";
-    openLink.rel = "noopener noreferrer";
-    openLink.textContent = "アプリを開く ↗";
-    actions.appendChild(openLink);
+    actions.appendChild(createExternalLink("btn-primary", project.liveUrl, "アプリを開く ↗"));
 
     if (project.repoUrl) {
-      const repoLink = document.createElement("a");
-      repoLink.className = "btn-secondary";
-      repoLink.href = project.repoUrl;
-      repoLink.target = "_blank";
-      repoLink.rel = "noopener noreferrer";
-      repoLink.textContent = "GitHub";
+      const repoLink = createExternalLink("btn-secondary", project.repoUrl, "GitHub");
       repoLink.setAttribute("aria-label", `${project.title} のGitHubリポジトリを開く`);
       actions.appendChild(repoLink);
     }
   } else if (project.repoUrl) {
-    const repoLink = document.createElement("a");
-    repoLink.className = "btn-primary";
-    repoLink.href = project.repoUrl;
-    repoLink.target = "_blank";
-    repoLink.rel = "noopener noreferrer";
-    repoLink.textContent = "GitHubで見る ↗";
-    actions.appendChild(repoLink);
+    actions.appendChild(createExternalLink("btn-primary", project.repoUrl, "GitHubで見る ↗"));
   }
 
   body.appendChild(actions);
@@ -416,6 +369,25 @@ function renderProjects() {
     fragment.appendChild(createProjectCard(project));
   }
   els.grid.appendChild(fragment);
+}
+
+function renderAll() {
+  const showSearch = state.projects.length >= SEARCH_MIN_PROJECTS;
+  els.searchSortRow.hidden = !showSearch;
+  if (!showSearch) {
+    state.query = "";
+    state.sort = "featured";
+    els.searchInput.value = "";
+    els.searchClear.hidden = true;
+    els.sortSelect.value = "featured";
+  }
+  renderCategories();
+  renderProjects();
+}
+
+function showRepos(repos) {
+  state.projects = mergeProjects(CURATED_PROJECTS, repos, PORTAL_CONFIG);
+  renderAll();
 }
 
 function readCachedRepos() {
@@ -448,9 +420,7 @@ async function syncFromGitHub({ force = false } = {}) {
 
   const cached = readCachedRepos();
   if (!force && cached && Date.now() - cached.fetchedAt < PORTAL_CONFIG.cacheTtlMs) {
-    state.projects = mergeProjects(CURATED_PROJECTS, cached.repos, PORTAL_CONFIG);
-    renderCategories();
-    renderProjects();
+    showRepos(cached.repos);
     setSyncStatus("ok", `GitHubと同期済み（確認 ${formatTime(new Date(cached.fetchedAt))}）`);
     return;
   }
@@ -475,20 +445,16 @@ async function syncFromGitHub({ force = false } = {}) {
     }
 
     writeCachedRepos(repos);
-    state.projects = mergeProjects(CURATED_PROJECTS, repos, PORTAL_CONFIG);
-    renderCategories();
-    renderProjects();
+    showRepos(repos);
     const autoCount = state.projects.filter((p) => p.isAutoDiscovered).length;
     const suffix = autoCount > 0 ? `・自動追加 ${autoCount} 件` : "";
     setSyncStatus("ok", `GitHubと同期済み（確認 ${formatTime(new Date())}${suffix}）`);
   } catch {
-    if (cached && Array.isArray(cached.repos)) {
-      state.projects = mergeProjects(CURATED_PROJECTS, cached.repos, PORTAL_CONFIG);
-      renderCategories();
-      renderProjects();
-      setSyncStatus("offline", "キャッシュデータで表示中（再取得できます）");
+    if (cached) {
+      showRepos(cached.repos);
+      setSyncStatus("offline", "GitHubにつながらないため、前回保存した一覧を表示しています。");
     } else {
-      setSyncStatus("offline", "標準データで表示中（GitHub未接続）");
+      setSyncStatus("offline", "GitHubにつながらないため、基本の一覧を表示しています。");
     }
   } finally {
     state.isSyncing = false;
@@ -528,8 +494,7 @@ function bindEvents() {
     els.searchInput.value = "";
     els.searchClear.hidden = true;
     els.sortSelect.value = "featured";
-    renderCategories();
-    renderProjects();
+    renderAll();
   });
 
   els.refreshBtn.addEventListener("click", () => {
@@ -541,8 +506,7 @@ function init() {
   const initialTheme = document.documentElement.getAttribute("data-theme") || "dark";
   applyTheme(initialTheme);
   bindEvents();
-  renderCategories();
-  renderProjects();
+  renderAll();
   syncFromGitHub({ force: false });
 }
 

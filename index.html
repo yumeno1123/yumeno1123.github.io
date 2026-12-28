@@ -62,11 +62,11 @@
           type="button"
           class="icon-btn"
           id="theme-toggle"
-          aria-label="ライトモードに切り替え"
+          aria-label="ライト表示に切り替える"
           aria-pressed="false"
         >
           <span class="theme-icon" id="theme-icon" aria-hidden="true">☀</span>
-          <span id="theme-label">ライト</span>
+          <span id="theme-label">ライト表示にする</span>
         </button>
       </div>
     </header>
@@ -74,7 +74,7 @@
     <section class="controls-bar" aria-label="作品の絞り込みと検索">
       <nav class="category-tabs" id="category-tabs" aria-label="カテゴリ絞り込み"></nav>
 
-      <div class="search-sort-row">
+      <div class="search-sort-row" id="search-sort-row" hidden>
         <div class="search-box">
           <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="11" cy="11" r="7"/>
@@ -112,12 +112,11 @@
     </main>
 
     <footer class="site-footer">
-      <div class="sync-status">
+      <span>yumeno1123</span>
+      <div class="sync-status" id="sync-status" hidden>
         <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
-        <span id="sync-message">キュレーション一覧を表示中…</span>
-      </div>
-      <div class="footer-actions">
-        <button type="button" class="text-btn" id="refresh-btn">↻ 最新情報を取得</button>
+        <span id="sync-message" role="status"></span>
+        <button type="button" class="text-btn" id="refresh-btn">もう一度読み込む</button>
       </div>
     </footer>
   </div>

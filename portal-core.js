@@ -109,7 +109,6 @@ export function mergeProjects(curatedList, remoteRepos, config) {
       language: remote?.language || item.language || "",
       pushedAt,
       pushedAtIso,
-      stars: typeof remote?.stargazers_count === "number" ? remote.stargazers_count : 0,
       archived: Boolean(remote?.archived),
       isAutoDiscovered: false,
     });
@@ -139,10 +138,8 @@ export function mergeProjects(curatedList, remoteRepos, config) {
       language: remote.language || "",
       pushedAt: formatIsoDate(remote.pushed_at),
       pushedAtIso: typeof remote.pushed_at === "string" ? remote.pushed_at : "",
-      stars: typeof remote.stargazers_count === "number" ? remote.stargazers_count : 0,
       archived: Boolean(remote.archived),
       tags,
-      accent: "#38bdf8",
       motif: "auto",
       order: autoOrder++,
       isAutoDiscovered: true,
@@ -150,6 +147,10 @@ export function mergeProjects(curatedList, remoteRepos, config) {
   }
 
   return merged;
+}
+
+function compareByPushedDesc(a, b) {
+  return (b.pushedAtIso || b.pushedAt || "").localeCompare(a.pushedAtIso || a.pushedAt || "");
 }
 
 /**
@@ -179,11 +180,7 @@ export function filterAndSortProjects(projects, { category = "all", query = "", 
 
   const sorted = [...filtered];
   if (sort === "updated") {
-    sorted.sort(
-      (a, b) =>
-        (b.pushedAtIso || b.pushedAt || "").localeCompare(a.pushedAtIso || a.pushedAt || "") ||
-        (a.order || 999) - (b.order || 999)
-    );
+    sorted.sort((a, b) => compareByPushedDesc(a, b) || (a.order || 999) - (b.order || 999));
   } else if (sort === "name") {
     sorted.sort((a, b) => (a.title || "").localeCompare(b.title || "", "ja"));
   } else {
@@ -195,7 +192,7 @@ export function filterAndSortProjects(projects, { category = "all", query = "", 
       if (!a.isAutoDiscovered) {
         return (a.order || 999) - (b.order || 999);
       }
-      return (b.pushedAtIso || b.pushedAt || "").localeCompare(a.pushedAtIso || a.pushedAt || "");
+      return compareByPushedDesc(a, b);
     });
   }
 
