@@ -55,22 +55,6 @@ export const CURATED_PROJECTS = [
     order: 2,
   },
   {
-    repo: "genba-todo",
-    title: "民間造成工事 現場TODO・擁壁管理",
-    subtitle: "現場チェック＆写真リスト",
-    category: "tool",
-    description:
-      "スマホから現場ごとのTODO・複数擁壁の個別チェック・写真リストを管理できる造成工事向けアプリ。端末内保存＆バックアップ対応。",
-    liveUrl: "https://yumeno1123.github.io/genba-todo/",
-    repoUrl: "https://github.com/yumeno1123/genba-todo",
-    language: "JavaScript",
-    pushedAt: "2026-11-20",
-    tags: ["スマホ対応", "端末内保存", "業務管理"],
-    accent: "#fbbf24",
-    motif: "genba",
-    order: 3,
-  },
-  {
     repo: "DogCollection",
     title: "わんわんクイズ＆ポケット犬種図鑑",
     subtitle: "犬種当てクイズ＆コレクション",
@@ -84,7 +68,7 @@ export const CURATED_PROJECTS = [
     tags: ["4モードクイズ", "犬種図鑑", "DogAPI"],
     accent: "#f59e0b",
     motif: "dog",
-    order: 4,
+    order: 3,
   },
   {
     repo: "Triple-Triad",
@@ -100,6 +84,6 @@ export const CURATED_PROJECTS = [
     tags: ["カードゲーム", "AI対戦", "特殊ルール"],
     accent: "#818cf8",
     motif: "cards",
-    order: 5,
+    order: 4,
   },
 ];
